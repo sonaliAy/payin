@@ -120,3 +120,38 @@ A helper script is included to verify the encryption and API flow locally:
 php verify_payin.php
 ```
 *Note: Check `verify_payin.php` to ensure `$baseUrl` matches your local server port (e.g., 8000 or 8001).*
+
+## Database Setup & Fixes (Local/XAMPP)
+
+If you hit database connection or missing-table errors during local testing, the following steps were performed to get the project working with XAMPP's MySQL (default root user):
+
+- I updated the `.env` file to match the local XAMPP MySQL defaults:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=payin
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+- Commands run to ensure Laravel reads the new settings and creates required tables:
+
+```bash
+php artisan config:clear
+php artisan cache:clear
+php artisan migrate --force
+php verify_payin.php
+```
+
+- I also verified the PHP PDO MySQL driver is available (example):
+
+```bash
+php -r "print_r(PDO::getAvailableDrivers());"
+```
+
+- Notes:
+    - If your local MySQL uses a non-empty password, set `DB_PASSWORD` in `.env` accordingly and run `php artisan config:clear` again.
+    - The `cache`, `jobs`, and `transactions` tables are created by the migrations; missing-table errors are resolved by running `php artisan migrate`.
+    - If you prefer not to use database-backed cache/session/queue locally, change `CACHE_STORE`, `SESSION_DRIVER`, and `QUEUE_CONNECTION` in `.env` to `file`.
